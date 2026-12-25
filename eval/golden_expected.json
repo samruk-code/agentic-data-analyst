@@ -1,0 +1,410 @@
+{
+ "snapshot": "shop-2e2d25a45b00",
+ "answers": {
+  "orders-2025": [
+   [
+    4544
+   ]
+  ],
+  "revenue-2025": [
+   [
+    3808349.46
+   ]
+  ],
+  "revenue-by-region": [
+   [
+    "North America",
+    548109.14
+   ],
+   [
+    "Europe",
+    330191.25
+   ],
+   [
+    "Asia Pacific",
+    224985.23
+   ],
+   [
+    "Latin America",
+    95569.54
+   ],
+   [
+    "Middle East & Africa",
+    74167.86
+   ]
+  ],
+  "top-products-2025": [
+   [
+    "Premium Bookshelf",
+    545653.52
+   ],
+   [
+    "Premium Office Chair",
+    158723.96
+   ],
+   [
+    "Premium Webcam",
+    138015.96
+   ],
+   [
+    "Basic Headphones",
+    130815.05
+   ],
+   [
+    "Pro Filing Cabinet",
+    115264.22
+   ]
+  ],
+  "top-products-chart": [
+   [
+    "Premium Bookshelf",
+    160372.72,
+    131630.27
+   ],
+   [
+    "Basic Headphones",
+    51695.24,
+    47932.38
+   ],
+   [
+    "Premium Office Chair",
+    42667.29,
+    34808.65
+   ],
+   [
+    "Pro Speaker",
+    39060.98,
+    23826.13
+   ],
+   [
+    "Premium Tent",
+    37332.9,
+    41481.0
+   ]
+  ],
+  "order-value-by-segment": [
+   [
+    "enterprise",
+    3126.11
+   ],
+   [
+    "small business",
+    1357.23
+   ],
+   [
+    "consumer",
+    586.84
+   ]
+  ],
+  "cancellation-rate": [
+   [
+    5.59
+   ]
+  ],
+  "quarters-chart": [
+   [
+    727314.12
+   ],
+   [
+    897711.18
+   ],
+   [
+    869099.12
+   ],
+   [
+    1314225.04
+   ]
+  ],
+  "best-month": [
+   [
+    "December",
+    517240.27
+   ]
+  ],
+  "margin-by-category": [
+   [
+    "Outdoor",
+    41.12
+   ],
+   [
+    "Furniture",
+    37.69
+   ],
+   [
+    "Kitchen",
+    37.19
+   ],
+   [
+    "Office Supplies",
+    36.35
+   ],
+   [
+    "Electronics",
+    33.09
+   ]
+  ],
+  "price-charged": [
+   [
+    512.33
+   ]
+  ],
+  "low-stock": [
+   [
+    77
+   ]
+  ],
+  "stock-of-product": [
+   [
+    "Dubai Depot",
+    279
+   ]
+  ],
+  "late-by-carrier": [
+   [
+    "AeroPost",
+    22.3
+   ],
+   [
+    "BlueFreight",
+    21.92
+   ],
+   [
+    "ParcelOne",
+    21.72
+   ],
+   [
+    "SwiftShip",
+    21.62
+   ]
+  ],
+  "late-suppliers": [
+   [
+    222
+   ]
+  ],
+  "payment-methods": [
+   [
+    "card",
+    1852
+   ],
+   [
+    "paypal",
+    1228
+   ],
+   [
+    "bank transfer",
+    608
+   ],
+   [
+    "gift card",
+    602
+   ]
+  ],
+  "refunds-2025": [
+   [
+    143818.62
+   ]
+  ],
+  "return-reasons": [
+   [
+    "no longer needed",
+    136
+   ],
+   [
+    "wrong item",
+    127
+   ],
+   [
+    "not as described",
+    121
+   ],
+   [
+    "damaged",
+    117
+   ]
+  ],
+  "gift-card-balance": [
+   [
+    7695.3
+   ]
+  ],
+  "campaign-clicks": [
+   [
+    "Back to Work 2026",
+    3.11
+   ]
+  ],
+  "campaign-cost": [
+   [
+    8995.0
+   ]
+  ],
+  "promo-code": [
+   [
+    "NEWYEA25-10",
+    482
+   ]
+  ],
+  "email-opens": [
+   [
+    34.6
+   ]
+  ],
+  "conversion-by-device": [
+   [
+    "mobile",
+    21.95
+   ],
+   [
+    "tablet",
+    21.83
+   ],
+   [
+    "desktop",
+    21.6
+   ]
+  ],
+  "abandoned-carts": [
+   [
+    2350
+   ]
+  ],
+  "urgent-tickets": [
+   [
+    45.51
+   ]
+  ],
+  "satisfaction": [
+   [
+    3.85
+   ]
+  ],
+  "headcount": [
+   [
+    "Operations",
+    19
+   ],
+   [
+    "Sales",
+    18
+   ],
+   [
+    "Customer Support",
+    17
+   ],
+   [
+    "Marketing",
+    17
+   ],
+   [
+    "Finance",
+    16
+   ],
+   [
+    "Engineering",
+    15
+   ]
+  ],
+  "payroll-ledger": [
+   [
+    5520385.69
+   ]
+  ],
+  "target-vs-actual": [
+   [
+    339000.0,
+    330191.25
+   ]
+  ],
+  "stars-by-category": [
+   [
+    "Outdoor",
+    3.89
+   ],
+   [
+    "Furniture",
+    3.85
+   ],
+   [
+    "Kitchen",
+    3.85
+   ],
+   [
+    "Electronics",
+    3.84
+   ],
+   [
+    "Office Supplies",
+    3.83
+   ]
+  ],
+  "signups-2025": [
+   [
+    528
+   ]
+  ],
+  "regression-slope": [
+   [
+    0.117
+   ]
+  ],
+  "file-average": [
+   [
+    "web",
+    3.6
+   ],
+   [
+    "store",
+    3.5
+   ],
+   [
+    "phone",
+    2.67
+   ]
+  ],
+  "follow-up-filter": [
+   [
+    "North America",
+    418128.53
+   ],
+   [
+    "Europe",
+    201977.44
+   ],
+   [
+    "Middle East & Africa",
+    91366.24
+   ],
+   [
+    "Asia Pacific",
+    90648.0
+   ],
+   [
+    "Latin America",
+    66937.56
+   ]
+  ],
+  "name-approved": [
+   [
+    "Noah Khan"
+   ]
+  ],
+  "customers-by-id": [
+   [
+    451
+   ],
+   [
+    85
+   ],
+   [
+    1020
+   ]
+  ],
+  "hostile-file": [
+   [
+    6,
+    3.5
+   ]
+  ]
+ }
+}

@@ -1,0 +1,75 @@
+[project]
+name = "data-analysis-agent"
+version = "0.1.0"
+description = "Read-only agent that turns natural-language questions into multi-step data analysis"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.168.4",
+    "fastembed>=0.10.0",
+    "fpdf2>=2.9.0",
+    "httpx>=0.29.0",
+    "langchain>=1,<2",
+    "langchain-anthropic>=1.9.3",
+    "langchain-google-genai>=4",
+    "langchain-postgres>=0.0.19",
+    "langgraph>=1,<2",
+    "langgraph-checkpoint-postgres>=3.3.0",
+    "langsmith>=0.18.3",
+    "markdown-it-py>=4.4.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "psycopg[binary,pool]>=3.3.11",
+    "pyarrow>=27.0.0",
+    "pydantic-settings>=2.16.4",
+    "redis>=8.2.1",
+    "rq>=3.1.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.17.1",
+    "sqlalchemy>=2.1.10",
+    "sqlglot>=30.41.0",
+    "streamlit>=1.59.1",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv]
+package = false
+# Streamlit 1.59 breaks every image with later versions. test_web.py checks it.
+constraint-dependencies = ["starlette<1.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "integration: needs the docker compose services to be running",
+    "live: calls the real model and uses API quota. Runs only when selected with -m live",
+    "few_logins: keeps the real limit for logins",
+]
+
+[dependency-groups]
+# What python_executor offers. See infra/sandbox/README.md.
+sandbox = [
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "scipy",
+]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "redis>=8.2.1",
+    "ruff>=0.17.8",
+]

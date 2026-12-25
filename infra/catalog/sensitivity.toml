@@ -1,0 +1,5 @@
+# Columns with personal or confidential data. The agent reads them only after the user approves.
+# The database enforces this through column grants: change infra/postgres/init/06_safety.sql too.
+
+customers = ["name", "email"]
+employees = ["full_name", "salary"]

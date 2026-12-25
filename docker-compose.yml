@@ -1,0 +1,43 @@
+name: data-analysis-agent
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-analyst}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-analyst}
+      POSTGRES_DB: ${POSTGRES_DB:-shop}
+      # Used by 03_readonly_role.sql to create the role the tools connect with.
+      POSTGRES_READER_USER: ${POSTGRES_READER_USER:-shop_reader}
+      POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:-shop_reader}
+      # Used by 06_safety.sql.
+      POSTGRES_PERSONAL_USER: ${POSTGRES_PERSONAL_USER:-shop_personal_reader}
+      POSTGRES_PERSONAL_PASSWORD: ${POSTGRES_PERSONAL_PASSWORD:-shop_personal_reader}
+      POSTGRES_AUDIT_USER: ${POSTGRES_AUDIT_USER:-shop_auditor}
+      POSTGRES_AUDIT_PASSWORD: ${POSTGRES_AUDIT_PASSWORD:-shop_auditor}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs in filename order, only when the pgdata volume is empty.
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # The temporary server used while seeding does not listen on TCP,
+      # so checking over TCP reports healthy only once the data is loaded.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:
