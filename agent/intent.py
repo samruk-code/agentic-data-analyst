@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 RECENT_TURNS = 3
 MAX_TEXT = 800
 MAX_PLAN_STEPS = 6
+MAX_OPENING = 200
 
 
 class Intent(BaseModel):
@@ -37,6 +38,9 @@ class Intent(BaseModel):
     )
     plan: list[str] = Field(
         default_factory=list, description="The analysis in 1 to 5 short steps, or empty"
+    )
+    opening: str = Field(
+        default="", description="One short sentence for the user: what will be looked at"
     )
 
 
@@ -68,7 +72,7 @@ def classify(
     )
     try:
         intent = model.with_structured_output(Intent).invoke(
-            [SystemMessage(load_prompt("intent_v2")), HumanMessage(request)],
+            [SystemMessage(load_prompt("intent_v3")), HumanMessage(request)],
             config={"run_name": "intent", "metadata": {"lc_source": "intent"}},
         )
     except Exception:
@@ -77,10 +81,12 @@ def classify(
     if not isinstance(intent, Intent):
         return fallback
     intent.plan = [truncate(step, 200) for step in intent.plan[:MAX_PLAN_STEPS]]
+    intent.opening = truncate(intent.opening.strip(), MAX_OPENING)
     intent.artifact_ids = [key for key in dict.fromkeys(intent.artifact_ids) if key in artifacts]
     if len(messages) == 1 or not intent.standalone_question.strip():
         # Nothing to refine yet, so the user's own words are the best version.
-        return fallback.model_copy(update={"plan": intent.plan, "scope": intent.scope})
+        kept = {"plan", "scope", "opening"}
+        return fallback.model_copy(update=intent.model_dump(include=kept))
     if intent.kind == "new_query":
         intent.artifact_ids = []
     return intent

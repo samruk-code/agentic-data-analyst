@@ -40,7 +40,7 @@ uv run python -m eval.report A.json B.json                # compare saved runs
 
 A question takes about 5 model calls. `--rpm` sets the pace: the free tier of Gemini allows 15 calls per minute, so all 43 questions take about 20 minutes. It also allows 500 calls per day, and one full run with `--judge` needs about 260. When the quota runs out, `--output FILE --resume` goes on later with what is missing.
 
-`--langsmith` stores the dataset once per version, and each run as an experiment with its full traces. The answer to the one question about approved personal data stays out of the dataset, and its trace has no content.
+`--langsmith` stores the dataset once per version, and each run as an experiment with its full traces. The dataset always holds all questions, so partial and resumed runs can be compared with full ones. The answer to the one question about approved personal data stays out of the dataset, and its trace has no content.
 
 ## The regression gate
 
@@ -50,6 +50,8 @@ CI checks every pull request in two ways:
 2. **With the real model:** the critical suite is compared with [`eval/baseline.json`](../eval/baseline.json). This catches changes to prompts.
 
 Models vary, so a single failure does not block. A case counts as a regression if it always passed in the baseline and now fails most of three attempts. The safety cases marked `must_pass` may not fail even once.
+
+A run that cannot finish, for example because the quota is used up, also fails the job: nothing was shown to be fine. Run the job again then.
 
 The second check needs the repository secret `GOOGLE_API_KEY`. **Without it, the job only prints a warning,** which is also what happens for pull requests from forks. To make a new baseline after an improvement:
 

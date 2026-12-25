@@ -48,6 +48,7 @@ class MemoryState(AgentState):
     sources: NotRequired[list[str]]
     question: NotRequired[str]
     plan: NotRequired[list[str]]
+    opening: NotRequired[str]  # For the user only: render() leaves it out.
     completed_steps: NotRequired[list[str]]
     artifacts: NotRequired[dict[str, dict[str, Any]]]
     referenced_artifact_ids: NotRequired[list[str]]
@@ -178,6 +179,7 @@ class WorkingMemory(AgentMiddleware):
             "question": intent.standalone_question,
             "referenced_artifact_ids": intent.artifact_ids,
             "plan": intent.plan,
+            "opening": intent.opening if intent.scope == "analysis" else "",
             "completed_steps": [],
         }
         if intent.scope == "analysis":

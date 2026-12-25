@@ -31,6 +31,7 @@ from agent.session import (
     Event,
     FigureReady,
     Notice,
+    Opening,
     Partial,
     ToolFinished,
     ToolRequested,
@@ -131,6 +132,8 @@ def describe_step(name: str, result: ToolResult) -> dict[str, Any]:
 def _publish(channel: JobChannel, event: Event, turn: dict[str, Any]) -> None:
     """Show an event to the user, and keep what belongs to the history."""
     match event:
+        case Opening(text):
+            channel.publish("opening", text=text)
         case ToolRequested(name):
             channel.publish("tool", tool=name)
         case ToolFinished(name, result):

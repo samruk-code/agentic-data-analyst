@@ -24,7 +24,7 @@ This document lists what can go wrong, what prevents it, and which test shows th
 | One user reaches the data of another | Every request looks up its conversation, question, or file together with the user. The agent gets a folder for files and one for results that hold only this user's | Boundary | `test_web.py` |
 | A user reads a source they may not use | The agent is built without the tools for it | Boundary | `test_web.py` |
 | Stolen or guessed logins | Passwords are stored with scrypt, tokens as a hash. 5 attempts per name and minute. Logins expire | Boundary | `test_web.py` |
-| Text shown before it is cleaned | The answer is streamed in whole sentences, each cleaned first | Hint | `test_web.py` |
+| Text shown before it is cleaned | The answer is streamed in whole sentences, each cleaned first. So is the opening sentence, and a refused question gets none | Hint | `test_web.py`, `test_memory.py` |
 | Formulas in a downloaded CSV | Text that a spreadsheet would run gets a `'` in front | Boundary | `test_web.py` |
 | Nobody can tell what happened | Each step is logged before it runs. If the log cannot be written, the tool does not run | Boundary | `test_guards.py` |
 

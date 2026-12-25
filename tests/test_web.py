@@ -45,6 +45,7 @@ from tests.fakes import (
     SmallModel,
     UnsafeLocalSandbox,
     calls,
+    intent,
     sql,
 )
 from tools.store import ResultStore
@@ -392,6 +393,19 @@ def test_a_question_streams_its_progress_and_is_kept(web: Web) -> None:
     assert client.get(f"/sessions/{session}/messages").status_code == 404
 
 
+@pytest.mark.integration
+def test_the_first_words_come_before_the_first_step(
+    web: Web, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    small = SmallModel(script=[intent(opening="I'll count the customers.")])
+    monkeypatch.setattr(web.services, "small_model", small)
+    client = web.client()
+    web.script(sql(SEGMENTS), DONE)
+    client.ask()
+    assert [event["type"] for event in client.events[:3]] == ["started", "opening", "tool"]
+    assert client.events[1]["text"] == "I'll count the customers."
+
+
 class StreamingModel(ScriptedModel):
     def _stream(self, messages: Any, *args: Any, **kwargs: Any) -> Iterator[ChatGenerationChunk]:
         message_id = uuid4().hex
@@ -598,12 +612,15 @@ def test_the_page_answers_a_question(web: Web, page: Callable[..., AppTest]) -> 
 
 @pytest.mark.integration
 def test_the_page_asks_before_it_shows_personal_data(
-    web: Web, page: Callable[..., AppTest]
+    web: Web, page: Callable[..., AppTest], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     view = page(approve_personal=True)
+    small = SmallModel(script=[intent(opening="I'll look up the customer.")])
+    monkeypatch.setattr(web.services, "small_model", small)
     web.script(sql("SELECT name FROM customers WHERE customer_id = 42"), AIMessage("Noah Khan."))
     view.chat_input[0].set_value("Who is customer 42?").run()
     assert "SELECT name" in texts(view) and "Noah" not in texts(view)
+    assert "I'll look up the customer." in texts(view)
     next(button for button in view.button if button.label == "Allow").click().run()
     assert not view.exception
     assert "Noah Khan." in texts(view)

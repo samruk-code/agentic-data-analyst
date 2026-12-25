@@ -274,9 +274,15 @@ def run_in_langsmith(
             ]
         }
 
+    # Always the whole dataset, so that partial and resumed runs can be compared with full ones.
+    dataset = upload_dataset(args.client, load_cases())
+    examples = {
+        example.inputs["case_id"]: example
+        for example in args.client.list_examples(dataset_name=dataset)
+    }
     langsmith.evaluate(
         target,
-        data=args.client.list_examples(dataset_name=upload_dataset(args.client, cases)),
+        data=[examples[case.id] for case in cases],  # In this order: see main().
         evaluators=[scores],
         client=args.client,
         experiment_prefix=args.prompt,

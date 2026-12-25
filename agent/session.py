@@ -13,6 +13,7 @@ from langgraph.types import Command
 
 from agent.audit import AuditLog, ModelCallRecorder
 from agent.guards import HIDDEN_CELLS, SessionLimits, remove_images
+from agent.memory import WorkingMemory
 from agent.prompts import PROMPT_VERSION
 from agent.review import Review
 from agent.tracing import TurnTrace
@@ -34,6 +35,13 @@ class ToolRequested:
 class ToolFinished:
     name: str
     result: ToolResult
+
+
+@dataclass
+class Opening:
+    """What the agent is about to look at. Shown before the first step, not part of the answer."""
+
+    text: str
 
 
 @dataclass
@@ -62,8 +70,10 @@ class Notice:
     text: str
 
 
-Event = ToolRequested | ToolFinished | Partial | FigureReady | Notice | Answer
+Event = Opening | ToolRequested | ToolFinished | Partial | FigureReady | Notice | Answer
 
+# The step that reads the question, before the first call of the main model.
+READ_QUESTION = f"{WorkingMemory.__name__}.before_agent"
 # Ends of lines and sentences.
 _PAUSE = re.compile(r"\n|(?<=[.!?:])\s")
 
@@ -203,6 +213,8 @@ class ChatSession:
                     continue
                 for interrupt in update.get("__interrupt__", ()):
                     decisions[interrupt.id] = self._decide(Review(**interrupt.value))
+                if opening := (update.get(READ_QUESTION) or {}).get("opening"):
+                    yield Opening(scrub(remove_images(opening)))
                 # Compression also returns messages, but those were shown when they were new.
                 for node in ("model", "tools"):
                     yield from self._events((update.get(node) or {}).get("messages", ()))

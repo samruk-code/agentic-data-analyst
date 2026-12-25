@@ -296,6 +296,9 @@ def show_job(job: dict[str, Any]) -> None:
             ask_review(job)
             return
         st.button("Stop", icon=":material/stop:", on_click=stop, args=(job["job_id"],))
+        opening = st.empty()
+        if job.get("opening"):  # Shown again after a decision.
+            opening.markdown(text(job["opening"]))
         progress = st.status(job["steps"][-1] if job["steps"] else "Waiting to start…")
         for step in job["steps"]:
             progress.write(step)
@@ -305,6 +308,9 @@ def show_job(job: dict[str, Any]) -> None:
             match event["type"]:
                 case "started":
                     label = "Reading the question…"
+                case "opening":
+                    job["opening"] = event["text"]
+                    opening.markdown(text(event["text"]))
                 case "tool":
                     label = f"{PROGRESS.get(event['tool'], 'Working')}…"
                     answer.empty()  # What came before the call was not the answer yet.

@@ -17,7 +17,7 @@ from agent.checkpoints import SessionStore, open_sessions
 from agent.core import build_agent
 from agent.llm import ConfigurationError, create_model
 from agent.review import Review
-from agent.session import Answer, ChatSession, FigureReady, Notice, ToolRequested
+from agent.session import Answer, ChatSession, FigureReady, Notice, Opening, ToolRequested
 from agent.tracing import configure_tracing
 from app.config import get_settings
 from app.db import create_personal_engine, create_readonly_engine
@@ -97,6 +97,8 @@ def run_turn(session: ChatSession, question: str | None, folder: Path) -> bool:
     try:
         for event in session.resume() if question is None else session.ask(question):
             match event:
+                case Opening(text):
+                    print(f"  {printable(text)}", flush=True)
                 case ToolRequested(name):
                     print(f"  {PROGRESS.get(name, printable(name))}…", flush=True)
                 case Notice(text):

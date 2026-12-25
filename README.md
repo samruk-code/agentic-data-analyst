@@ -1,6 +1,6 @@
 # Data Analysis Agent
 
-[![CI](https://github.com/samruk-code/data-analysis-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/samruk-code/data-analysis-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/samruk-code/agentic-data-analyst/actions/workflows/ci.yml/badge.svg)](https://github.com/samruk-code/agentic-data-analyst/actions/workflows/ci.yml)
 ![Status: early development](https://img.shields.io/badge/status-early%20development-orange)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
@@ -110,8 +110,8 @@ With one run of 43 questions, a difference of a few points means little. The two
 You need [Docker](https://docs.docker.com/get-docker/) (running) and [uv](https://docs.astral.sh/uv/). uv installs the right Python version for you.
 
 ```bash
-git clone https://github.com/samruk-code/data-analysis-agent.git
-cd data-analysis-agent
+git clone https://github.com/samruk-code/agentic-data-analyst.git
+cd agentic-data-analyst
 cp .env.example .env           # then set GOOGLE_API_KEY (free from Google AI Studio)
 docker compose up -d --wait    # Postgres + Redis + seeded demo dataset
 uv sync                        # install dependencies
@@ -221,7 +221,7 @@ The chat updates the index when it starts. To pick up schema changes without sta
 
 ```bash
 uv run python -m app.index_schema    # embeds only new and changed tables
-# 0 3 * * * cd /path/to/data-analysis-agent && uv run python -m app.index_schema
+# 0 3 * * * cd /path/to/agentic-data-analyst && uv run python -m app.index_schema
 ```
 
 If the index was last checked more than 24 hours ago, the agent is warned that new tables may be missing. `infra/catalog/query_patterns.toml` lists typical uses of each table, which help a question match words that are not in the schema.

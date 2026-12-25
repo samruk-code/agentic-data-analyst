@@ -82,13 +82,22 @@ def states(text: str, value: Any) -> bool:
     return normalize(str(value)) in normalize(text)
 
 
+def states_row(lines: list[str], row: list[Any]) -> bool:
+    """Whether each figure stands on a line with its name.
+
+    They need not share one line: a comparison may have a line per period.
+    """
+    names = [value for value in row if isinstance(value, str)]
+    named = [line for line in lines if all(states(line, name) for name in names)]
+    figures = [value for value in row if not isinstance(value, str)]
+    return bool(named) and all(any(states(line, v) for line in named) for v in figures)
+
+
 def missing_values(text: str, expected: list[list[Any]], match: str) -> list[Any]:
     """The expected values, or whole rows, that the text does not state."""
     if match == "rows":
         lines = text.splitlines()
-        return [
-            row for row in expected if not any(all(states(line, v) for v in row) for line in lines)
-        ]
+        return [row for row in expected if not states_row(lines, row)]
     return [value for row in expected for value in row if not states(text, value)]
 
 

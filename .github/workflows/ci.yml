@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pre-commit run --all-files --show-diff-on-failure
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-${{ hashFiles('tools/schema_index.py') }}
+      - run: uv sync --locked
+      - run: docker compose up -d --wait
+      - run: uv run pytest --durations=10
+
+  # Compares the critical questions, on the real model, with eval/baseline.json.
+  # See docs/EVAL.md. Pull requests from forks do not get the secret.
+  eval:
+    if: github.event_name == 'pull_request'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+    steps:
+      - name: Look for the API key
+        id: key
+        run: |
+          if [ -n "$GOOGLE_API_KEY" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GOOGLE_API_KEY is not set, so answer quality was not checked."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: steps.key.outputs.found
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        if: steps.key.outputs.found
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        if: steps.key.outputs.found
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-${{ hashFiles('tools/schema_index.py') }}
+      - run: uv sync --locked
+        if: steps.key.outputs.found
+      - run: docker compose up -d --wait
+        if: steps.key.outputs.found
+      # Fails on a regression, and also if the run could not finish: run the job again then.
+      - name: Compare with the baseline
+        if: steps.key.outputs.found
+        run: uv run python -m eval.run --critical --gate --output eval-run.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: always() && steps.key.outputs.found
+        with:
+          name: eval-run
+          path: eval-run.json

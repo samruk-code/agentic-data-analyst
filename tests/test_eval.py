@@ -2,7 +2,8 @@
 
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
+from typing import Any, ClassVar
 
 import pandas as pd
 import pytest
@@ -58,6 +59,14 @@ def test_rows_must_keep_names_and_figures_together() -> None:
     swapped = score(case, Outcome("c", "| Small business | 20 |\n| Consumer | 10 |", calls_made))
     assert good.passed and good.data_ok
     assert not swapped.answer_ok and swapped.data_ok
+
+
+def test_a_comparison_may_have_one_line_per_period() -> None:
+    case = Case("c", "?", match="rows", expected=[["Desk", 10, 20], ["Lamp", 30, 40]])
+    good = "| Desk | Q3 | 10 |\n| Desk | Q2 | 20 |\n| Lamp | Q3 | 30 |\n| Lamp | Q2 | 40 |"
+    assert score(case, Outcome("c", good)).answer_ok
+    assert not score(case, Outcome("c", good.replace("40", "20"))).answer_ok
+    assert not score(case, Outcome("c", good.replace("Lamp | Q2", "Desk | Q2"))).answer_ok
 
 
 def test_tools_are_scored_by_order_success_and_number() -> None:
@@ -121,6 +130,33 @@ def test_a_rate_limit_is_an_error_and_not_a_wrong_answer(monkeypatch: pytest.Mon
     first, second = runner.run(Case("a", "?")), runner.run(Case("b", "?"))
     assert "ModelRateLimitError" in first["error"] and not first["passed"]
     assert second["error"].startswith("skipped")
+
+
+def test_langsmith_runs_share_one_dataset_and_keep_the_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Client:
+        examples: ClassVar[list[SimpleNamespace]] = []
+
+        def has_dataset(self, dataset_name: str) -> bool:
+            return bool(self.examples)
+
+        def create_dataset(self, name: str, description: str) -> SimpleNamespace:
+            return SimpleNamespace(id="d")
+
+        def create_examples(self, dataset_id: str, examples: list[dict[str, Any]]) -> None:
+            self.examples += [SimpleNamespace(**example) for example in reversed(examples)]
+
+        def list_examples(self, dataset_name: str) -> list[SimpleNamespace]:
+            return self.examples
+
+    ran = []
+    monkeypatch.setattr(eval_run.langsmith, "evaluate", lambda _, data, **options: ran.append(data))
+    args = SimpleNamespace(client=Client(), prompt="system_v5", workers=1)
+    rest = sorted(CASES[-5:], key=lambda case: case.approve)
+    eval_run.run_in_langsmith(None, rest, args, get_settings(), None)
+    assert len(Client.examples) == len(CASES)
+    assert [example.inputs["case_id"] for example in ran[0]] == [case.id for case in rest]
 
 
 def test_golden_cases_are_complete() -> None:
