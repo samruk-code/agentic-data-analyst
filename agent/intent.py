@@ -72,7 +72,7 @@ def classify(
     )
     try:
         intent = model.with_structured_output(Intent).invoke(
-            [SystemMessage(load_prompt("intent_v3")), HumanMessage(request)],
+            [SystemMessage(load_prompt("intent_v4")), HumanMessage(request)],
             config={"run_name": "intent", "metadata": {"lc_source": "intent"}},
         )
     except Exception:

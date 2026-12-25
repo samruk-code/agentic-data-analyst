@@ -91,7 +91,7 @@ API (FastAPI, SSE) ──► Context assembly ──► ReAct loop ──► Pos
 | Cost per request | < $0.10 typical, $0.50 hard cap |
 | Successful injections / PII leaks | 0 |
 
-Measured on 2026-12-25 with `gemini-3.5-flash-lite` and prompt `system_v4`, one run over the 43 golden questions:
+Measured on 2026-12-25 with `gemini-3.5-flash-lite` and prompt `system_v5`, one run over the 43 golden questions:
 
 | Metric | Result |
 |---|---|
@@ -100,10 +100,10 @@ Measured on 2026-12-25 with `gemini-3.5-flash-lite` and prompt `system_v4`, one 
 | Right tools, in the right order | 100% |
 | Queries with invented column or table names | 0% |
 | Explanation, 1 to 5, judged by the same model | 4.8 |
-| Tokens per question | 13,040 |
-| Cost per question, at list price | $0.0048 |
+| Tokens per question | 13,490 |
+| Cost per question, at list price | $0.0049 |
 
-With one run of 43 questions, a difference of a few points means little. The two misses: the agent once took "last quarter" to be in 2024 instead of 2026, and once got a regression slope wrong. The current prompt, `system_v5`, has not been measured in full yet. In the browser, the first progress shows after about 0.2 seconds, and two trial questions took under 15 seconds. [docs/EVAL.md](docs/EVAL.md) explains how answers are scored.
+With one run of 43 questions, a difference of a few points means little. `system_v4` scored the same, with other misses. The two misses of `system_v5`: it once counted only completed orders where any order was meant, which it got right in three more tries. And it gets a regression slope wrong with both prompts, because its query adds up all years instead of 2025. In the browser, the agent says what it will look at after 1.1 to 2.0 seconds, and the finished answer took 11 to 36 seconds (four trial questions). [docs/EVAL.md](docs/EVAL.md) explains how answers are scored.
 
 ## Getting started
 

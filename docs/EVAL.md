@@ -14,7 +14,7 @@ uv run python -m eval.snapshot --write
 
 Code decides whether a case passes, never a model:
 
-- **Correct answer:** the answer states every expected figure, and in a breakdown each figure next to its own name. Rounding is accepted up to 0.5%. Counts must be exact.
+- **Correct answer:** the answer states every expected figure, and in a breakdown each figure on a line with its own name. Rounding is accepted up to 0.5%. Counts must be exact.
 - **Tool accuracy:** the needed tools succeeded in the right order, and there were not too many calls.
 - **Task completion:** both of these.
 
@@ -61,4 +61,35 @@ uv run python -m eval.run --judge --output eval/baseline.json
 
 `--repeat 2` makes a steadier baseline, but needs more than a day's free quota. The critical suite takes about 150 calls, so the free tier covers about three pull request runs per day.
 
-The current baseline is a single run of `system_v4`. It has no value for *correct data retrieved*, because the check for it was wrong at the time.
+The current baseline is one full run of `system_v5`, plus three more attempts each at `conversion-by-device` and `top-products-chart`. The README shows the full run only.
+
+## Results by prompt
+
+One run each over the 43 questions, on 2026-12-25 with `gemini-3.5-flash-lite`:
+
+| Metric | system_v4 | system_v5 |
+|---|---|---|
+| Task completion | 95.3% | 95.3% |
+| Correct answer | 95.3% | 95.3% |
+| Tool accuracy | 100.0% | 100.0% |
+| Correct data retrieved | n/a | 92.1% |
+| Queries with invented names | 0.0% | 0.0% |
+| Explanation, judged (1-5) | 4.8 | 4.8 |
+| Tokens per question | 13,040 | 13,490 |
+| Cost per question | $0.0048 | $0.0049 |
+
+The total is the same, but the misses differ:
+
+- **`top-products-chart`:** `system_v4` took "last quarter" to be in 2024. `system_v5` had the right quarter in all four attempts.
+- **`conversion-by-device`:** `system_v5` counted only completed orders in one of four attempts. The question asks for any order.
+- **`regression-slope`:** wrong with both, and always the same value. The agent puts the filter on year and status into a `LEFT JOIN` to `orders`, but sums `order_items`, so nothing is filtered out. The answer looks normal, which makes this the most serious known fault.
+
+The last two do not always pass, so the regression gate does not protect them.
+
+## Known gaps
+
+- `system_v5` was measured together with `intent_v3`, and `system_v4` with `intent_v2`. The comparison does not separate the two.
+- `intent_v4` came after the run. It only tells the small model not to name a data source in the opening sentence, which the agent itself never sees.
+- If a question fits both the database and an uploaded file, the agent should ask which one is meant. It mostly picks one instead. The live test `test_the_real_model_asks_which_source_is_meant` shows this, and no golden question covers it.
+- *Correct data retrieved* is too low by one question: for `best-month`, the tool returned `2025-12` where the check looks for `December`.
+- Only the `system_v5` run is in LangSmith. The numbers for `system_v4` come from its saved run.
